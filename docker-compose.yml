@@ -1,0 +1,65 @@
+services:
+  vscode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: odoo-vscode
+    ports:
+      - "8080:8443"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      - PASSWORD=odoo
+      - SUDO_PASSWORD=odoo
+      - DEFAULT_WORKSPACE=/workspace
+    volumes:
+      - ./workspace:/workspace
+      - vscode_config:/config
+      - ./install-extensions.sh:/custom-cont-init.d/install-extensions.sh:ro
+    restart: unless-stopped
+    networks:
+      - odoo-dev-network
+
+  db:
+    image: postgres:15
+    container_name: odoo-postgres
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - odoo-dev-network
+
+  odoo:
+    image: odoo:17.0
+    container_name: odoo-dev
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./workspace/custom-addons:/mnt/extra-addons
+    restart: unless-stopped
+    networks:
+      - odoo-dev-network
+
+volumes:
+  vscode_config:
+  postgres_data:
+  odoo_data:
+
+networks:
+  odoo-dev-network:
+    driver: bridge
