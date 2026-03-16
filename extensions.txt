@@ -1,0 +1,38 @@
+# Odoo
+Odoo.odoo
+trinhanhngoc.vscode-odoo
+
+# Python
+ms-python.python
+ms-python.debugpy
+ms-python.pylint
+
+# Formatting & Linting
+esbenp.prettier-vscode
+dbaeumer.vscode-eslint
+
+# XML
+redhat.vscode-xml
+DotJoshJohnson.xml
+
+# DevOps & DB
+ms-azuretools.vscode-docker
+ckolkman.vscode-postgres
+redhat.vscode-yaml
+
+# Templates
+wholroyd.jinja
+
+# Editor Enhancements
+eamodio.gitlens
+VisualStudioExptTeam.vscodeintellicode
+christian-kohler.path-intellisense
+formulahendry.auto-rename-tag
+CoenraadS.bracket-pair-colorizer-2
+oderwat.indent-rainbow
+shardulm94.trailing-spaces
+gruntfuggly.todo-tree
+PKief.material-icon-theme
+
+# Testing
+ms-playwright.playwright

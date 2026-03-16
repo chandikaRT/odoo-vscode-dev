@@ -17,6 +17,8 @@ services:
       - ./workspace:/workspace
       - vscode_config:/config
       - ./install-extensions.sh:/custom-cont-init.d/install-extensions.sh:ro
+      - ./extensions.txt:/custom-cont-init.d/extensions.txt:ro
+      - ./vscode-config/settings.json:/config/data/User/settings.json:ro
     restart: unless-stopped
     networks:
       - odoo-dev-network

@@ -1,36 +1,21 @@
 #!/bin/bash
-# Install VS Code extensions at runtime
+# Install VS Code extensions at runtime (reads from extensions.txt)
 
-echo "Installing VS Code extensions..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+EXTENSIONS_FILE="$SCRIPT_DIR/extensions.txt"
 
-EXTENSIONS=(
-    "Odoo.odoo"
-    "trinhanhngoc.vscode-odoo"
-    "ms-python.python"
-    "ms-python.debugpy"
-    "ms-python.pylint"
-    "esbenp.prettier-vscode"
-    "redhat.vscode-xml"
-    "DotJoshJohnson.xml"
-    "dbaeumer.vscode-eslint"
-    "eamodio.gitlens"
-    "ms-azuretools.vscode-docker"
-    "ckolkman.vscode-postgres"
-    "redhat.vscode-yaml"
-    "wholroyd.jinja"
-    "VisualStudioExptTeam.vscodeintellicode"
-    "christian-kohler.path-intellisense"
-    "formulahendry.auto-rename-tag"
-    "CoenraadS.bracket-pair-colorizer-2"
-    "oderwat.indent-rainbow"
-    "shardulm94.trailing-spaces"
-    "gruntfuggly.todo-tree"
-    "PKief.material-icon-theme"
-)
+if [ ! -f "$EXTENSIONS_FILE" ]; then
+    echo "ERROR: extensions.txt not found at $EXTENSIONS_FILE"
+    exit 1
+fi
 
-for ext in "${EXTENSIONS[@]}"; do
+echo "Installing VS Code extensions from extensions.txt..."
+
+while IFS= read -r ext || [ -n "$ext" ]; do
+    # Skip blank lines and comments
+    [[ -z "$ext" || "$ext" == \#* ]] && continue
     echo "Installing $ext..."
     /app/code-server/bin/code-server --install-extension "$ext" --force || true
-done
+done < "$EXTENSIONS_FILE"
 
 echo "All extensions installed!"
