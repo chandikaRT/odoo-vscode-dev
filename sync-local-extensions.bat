@@ -1,5 +1,4 @@
 @echo off
-setlocal enabledelayedexpansion
 :: Installs all extensions from extensions.txt into your local VS Code.
 :: Run this once after cloning the repo (or whenever extensions.txt changes).
 
@@ -21,19 +20,7 @@ if not exist "%EXTENSIONS_FILE%" (
 echo Syncing extensions from extensions.txt to local VS Code...
 echo.
 
-:: Build a single code command with all --install-extension flags
-set CMD=code
-
-for /f "usebackq tokens=* eol=#" %%e in ("%EXTENSIONS_FILE%") do (
-    if not "%%e"=="" (
-        echo   + %%e
-        set CMD=!CMD! --install-extension "%%e"
-    )
-)
-
-echo.
-echo Installing all extensions in one go...
-%CMD% --force
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$file='%EXTENSIONS_FILE%'; Get-Content $file | Where-Object { $_ -notmatch '^\s*#' -and $_.Trim() -ne '' } | ForEach-Object { $ext=$_.Trim(); Write-Host '  +' $ext; code --install-extension $ext --force }"
 
 echo.
 echo Done!

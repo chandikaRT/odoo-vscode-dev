@@ -20,17 +20,11 @@ fi
 echo "Syncing extensions from extensions.txt to local VS Code..."
 echo ""
 
-# Build a single code command with all --install-extension flags
-args=()
 while IFS= read -r ext || [ -n "$ext" ]; do
     [[ -z "$ext" || "$ext" == \#* ]] && continue
     echo "  + $ext"
-    args+=(--install-extension "$ext")
+    code --install-extension "$ext" --force 2>/dev/null
 done < "$EXTENSIONS_FILE"
-
-echo ""
-echo "Installing all extensions in one go..."
-code "${args[@]}" --force
 
 echo ""
 echo "Done!"

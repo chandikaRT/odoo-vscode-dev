@@ -1,11 +1,13 @@
 #!/bin/bash
 # Sets up the full Odoo dev environment:
 #   1. Starts Docker (code-server, Odoo, PostgreSQL)
-#   2. Waits for code-server to finish installing extensions
-#   3. Syncs those extensions to local VS Code
+#   2. Installs extensions to local VS Code from extensions.txt
+#   3. Copies settings to local VS Code
+#   4. Opens the workspace
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONTAINER="odoo-vscode"
+EXTENSIONS_FILE="$SCRIPT_DIR/extensions.txt"
+
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 echo "=== Starting Docker environment ==="
@@ -18,48 +20,40 @@ fi
 cd "$SCRIPT_DIR"
 docker compose up --build -d
 
-# ── Wait for code-server to be ready ─────────────────────────────────────────
+# ── Local VS Code extensions ──────────────────────────────────────────────────
 echo ""
-echo "=== Waiting for code-server to be ready ==="
-
-until docker exec "$CONTAINER" /app/code-server/bin/code-server \
-    --extensions-dir /config/extensions --list-extensions &>/dev/null; do
-    printf "."
-    sleep 3
-done
-echo ""
-
-# Give install-extensions.sh time to finish running inside the container
-echo "Waiting for extension installation to complete..."
-sleep 10
-
-# ── Sync extensions to local VS Code ─────────────────────────────────────────
-echo ""
-echo "=== Syncing extensions from code-server to local VS Code ==="
+echo "=== Installing extensions to local VS Code ==="
 
 if ! command -v code &> /dev/null; then
-    echo "WARNING: 'code' command not found — skipping local sync."
+    echo "WARNING: 'code' command not found — skipping local install."
     echo "To fix: Ctrl+Shift+P -> 'Shell Command: Install code command in PATH'"
 else
-    mapfile -t extensions < <(
-        docker exec "$CONTAINER" /app/code-server/bin/code-server \
-            --extensions-dir /config/extensions --list-extensions 2>/dev/null
-    )
-
-    args=()
-    for ext in "${extensions[@]}"; do
-        [[ -z "$ext" ]] && continue
+    while IFS= read -r ext || [ -n "$ext" ]; do
+        [[ -z "$ext" || "$ext" == \#* ]] && continue
         echo "  + $ext"
-        args+=(--install-extension "$ext")
-    done
-
-    if [ ${#args[@]} -gt 0 ]; then
-        code "${args[@]}" --force
-        echo "Local extensions synced."
-    else
-        echo "No extensions found in code-server."
-    fi
+        code --install-extension "$ext" --force
+    done < "$EXTENSIONS_FILE"
+    echo "Local extensions installed."
 fi
+
+# ── Sync settings to local VS Code ───────────────────────────────────────────
+echo ""
+echo "=== Syncing settings to local VS Code ==="
+
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    LOCAL_SETTINGS="$HOME/Library/Application Support/Code/User/settings.json"
+else
+    LOCAL_SETTINGS="$HOME/.config/Code/User/settings.json"
+fi
+
+mkdir -p "$(dirname "$LOCAL_SETTINGS")"
+cp "$SCRIPT_DIR/vscode-config/settings.json" "$LOCAL_SETTINGS"
+echo "Settings synced to $LOCAL_SETTINGS"
+
+# ── Open workspace ────────────────────────────────────────────────────────────
+echo ""
+echo "=== Opening workspace in VS Code ==="
+code "$SCRIPT_DIR/workspace"
 
 echo ""
 echo "=== All done! ==="

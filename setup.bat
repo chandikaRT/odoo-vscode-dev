@@ -2,11 +2,22 @@
 setlocal enabledelayedexpansion
 :: Sets up the full Odoo dev environment:
 ::   1. Starts Docker (code-server, Odoo, PostgreSQL)
-::   2. Waits for code-server to finish installing extensions
-::   3. Syncs those extensions to local VS Code
+::   2. Installs extensions to local VS Code from extensions.txt
+::   3. Copies settings to local VS Code
+::   4. Opens the workspace
 
 set SCRIPT_DIR=%~dp0
-set CONTAINER=odoo-vscode
+set EXTENSIONS_FILE=%SCRIPT_DIR%extensions.txt
+set SETTINGS_SRC=%SCRIPT_DIR%vscode-config\settings.json
+set SETTINGS_DST=%APPDATA%\Code\User\settings.json
+
+:: ── Find VS Code executable (bypass shell integration) ───────────────────────
+set CODE_EXE=code
+if exist "%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd" (
+    set CODE_EXE=%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd
+) else if exist "%ProgramFiles%\Microsoft VS Code\bin\code.cmd" (
+    set CODE_EXE=%ProgramFiles%\Microsoft VS Code\bin\code.cmd
+)
 
 :: ── Docker ───────────────────────────────────────────────────────────────────
 echo === Starting Docker environment ===
@@ -20,50 +31,29 @@ if %errorlevel% neq 0 (
 cd /d "%SCRIPT_DIR%"
 docker compose up --build -d
 
-:: ── Wait for code-server to be ready ────────────────────────────────────────
+:: ── Local VS Code extensions ─────────────────────────────────────────────────
 echo.
-echo === Waiting for code-server to be ready ===
+echo === Installing extensions to local VS Code ===
 
-:wait_loop
-docker exec %CONTAINER% /app/code-server/bin/code-server --extensions-dir /config/extensions --list-extensions >nul 2>&1
-if %errorlevel% neq 0 (
-    set /p =.<nul
-    timeout /t 3 /nobreak >nul
-    goto wait_loop
-)
-echo.
-
-:: Give install-extensions.sh time to finish running inside the container
-echo Waiting for extension installation to complete...
-timeout /t 10 /nobreak >nul
-
-:: ── Sync extensions to local VS Code ────────────────────────────────────────
-echo.
-echo === Syncing extensions from code-server to local VS Code ===
-
-where code >nul 2>&1
-if %errorlevel% neq 0 (
-    echo WARNING: 'code' command not found -- skipping local sync.
-    echo To fix: Ctrl+Shift+P -^> "Shell Command: Install code command in PATH"
-    goto done
+if not exist "%EXTENSIONS_FILE%" (
+    echo ERROR: extensions.txt not found.
+    goto settings
 )
 
-:: Dump extension list from container to a temp file
-set TMPFILE=%TEMP%\vscode-extensions-%RANDOM%.txt
-docker exec %CONTAINER% /app/code-server/bin/code-server --extensions-dir /config/extensions --list-extensions > "%TMPFILE%" 2>nul
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$code='%CODE_EXE%'; $file='%EXTENSIONS_FILE%'; Get-Content $file | Where-Object { $_ -notmatch '^\s*#' -and $_.Trim() -ne '' } | ForEach-Object { $ext=$_.Trim(); Write-Host '  +' $ext; & $code --install-extension $ext --force }"
+echo Local extensions installed.
 
-:: Build a single code command from the list
-set CMD=code
-for /f "usebackq tokens=* eol= " %%e in ("%TMPFILE%") do (
-    if not "%%e"=="" (
-        echo   + %%e
-        set CMD=!CMD! --install-extension "%%e"
-    )
-)
-del "%TMPFILE%"
+:: ── Sync settings to local VS Code ───────────────────────────────────────────
+:settings
+echo.
+echo === Syncing settings to local VS Code ===
+powershell -NoProfile -Command "Copy-Item -LiteralPath '%SETTINGS_SRC%' -Destination '%SETTINGS_DST%' -Force"
+echo Settings synced to %SETTINGS_DST%
 
-%CMD% --force
-echo Local extensions synced.
+:: ── Open workspace ────────────────────────────────────────────────────────────
+echo.
+echo === Opening workspace in VS Code ===
+"%CODE_EXE%" "%SCRIPT_DIR%workspace"
 
 :done
 echo.

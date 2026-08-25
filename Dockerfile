@@ -77,14 +77,15 @@ RUN echo "=== Verifying Node installation ===" && \
 
 # VS Code extensions (installed from extensions.txt — single source of truth)
 COPY extensions.txt /tmp/extensions.txt
-RUN while IFS= read -r ext || [ -n "$ext" ]; do \
+RUN bash -c '\
+    while IFS= read -r ext || [ -n "$ext" ]; do \
         [[ -z "$ext" || "$ext" == \#* ]] && continue; \
         echo "Installing $ext..." && \
         /app/code-server/bin/code-server \
             --user-data-dir /config/data \
             --extensions-dir /config/extensions \
             --install-extension "$ext" || true; \
-    done < /tmp/extensions.txt
+    done < /tmp/extensions.txt'
 
 USER root
 

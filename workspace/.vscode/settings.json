@@ -1,0 +1,144 @@
+{
+    // ── Editor UI ────────────────────────────────────────────────────────────
+    "workbench.colorTheme": "Default Dark+",
+    "workbench.iconTheme": "material-icon-theme",
+    "editor.fontSize": 14,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.rulers": [88, 120],
+    "editor.formatOnSave": true,
+    "editor.bracketPairColorization.enabled": true,
+    "editor.guides.bracketPairs": "active",
+
+    // ── File defaults ────────────────────────────────────────────────────────
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+
+    // ── Terminal ─────────────────────────────────────────────────────────────
+    "terminal.integrated.defaultProfile.linux": "bash",
+
+    // ── Python (ms-python.python + Pylance) ──────────────────────────────────
+    "python.languageServer": "Pylance",
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.inlayHints.functionReturnTypes": true,
+    "python.analysis.inlayHints.variableTypes": false,
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.formatOnSave": true
+    },
+
+    // ── Black formatter (ms-python.black-formatter) ───────────────────────────
+    "black-formatter.args": ["--line-length", "88"],
+
+    // ── Pylint (ms-python.pylint) ────────────────────────────────────────────
+    "pylint.enabled": true,
+    "pylint.args": ["--max-line-length=88"],
+
+    // ── Prettier (esbenp.prettier-vscode) ────────────────────────────────────
+    "prettier.singleQuote": false,
+    "prettier.trailingComma": "es5",
+    "prettier.tabWidth": 4,
+    "prettier.semi": true,
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[javascriptreact]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[css]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+
+    // ── ESLint (dbaeumer.vscode-eslint) ──────────────────────────────────────
+    "eslint.validate": ["javascript", "javascriptreact"],
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit",
+        "source.organizeImports": "explicit"
+    },
+
+    // ── XML (redhat.vscode-xml) ───────────────────────────────────────────────
+    "[xml]": {
+        "editor.defaultFormatter": "redhat.vscode-xml",
+        "editor.formatOnSave": true
+    },
+    "xml.format.enabled": true,
+    "xml.format.splitAttributes": true,
+    "xml.format.joinContentLines": false,
+    "xml.validation.enabled": true,
+    "xml.codeLens.enabled": true,
+
+    // ── YAML (redhat.vscode-yaml) ────────────────────────────────────────────
+    "[yaml]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml",
+        "editor.formatOnSave": true
+    },
+    "yaml.format.enable": true,
+    "yaml.validate": true,
+    "yaml.hover": true,
+    "yaml.completion": true,
+
+    // ── Docker (ms-azuretools.vscode-docker) ─────────────────────────────────
+    "docker.languageserver.formatter.ignoreMultilineInstructions": true,
+
+    // ── GitLens (eamodio.gitlens) ────────────────────────────────────────────
+    "gitlens.currentLine.enabled": true,
+    "gitlens.hovers.currentLine.over": "line",
+    "gitlens.codeLens.enabled": true,
+    "gitlens.blame.format": "${author}, ${agoOrDate}",
+
+    // ── IntelliCode (VisualStudioExptTeam.vscodeintellicode) ──────────────────
+    "vsintellicode.modify.editor.suggestSelection": "automaticallyOverrodeDefaultValue",
+
+    // ── Path Intellisense (christian-kohler.path-intellisense) ───────────────
+    "path-intellisense.extensionOnImport": true,
+    "path-intellisense.showHiddenFiles": true,
+
+    // ── Auto Rename Tag (formulahendry.auto-rename-tag) ───────────────────────
+    "auto-rename-tag.activationOnLanguage": ["html", "xml", "php", "javascript"],
+
+    // ── Indent Rainbow (oderwat.indent-rainbow) ───────────────────────────────
+    "indentRainbow.errorColor": "rgba(128,32,32,0.3)",
+    "indentRainbow.tabmixColor": "rgba(128,32,96,0.3)",
+    "indentRainbow.ignoreLinePatterns": [
+        "^\\s*$",
+        "^\\s*[/]{2}"
+    ],
+
+    // ── Trailing Spaces (shardulm94.trailing-spaces) ─────────────────────────
+    "trailing-spaces.trimOnSave": true,
+    "trailing-spaces.highlightCurrentLine": false,
+
+    // ── TODO Tree (gruntfuggly.todo-tree) ────────────────────────────────────
+    "todo-tree.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "[ ]", "[x]"],
+    "todo-tree.highlights.defaultHighlight": {
+        "foreground": "white",
+        "background": "red",
+        "icon": "alert",
+        "rulerColour": "red",
+        "type": "tag",
+        "iconColour": "red"
+    },
+    "todo-tree.highlights.customHighlight": {
+        "TODO": { "background": "#2563eb", "icon": "check", "iconColour": "#2563eb" },
+        "FIXME": { "background": "#dc2626", "icon": "flame", "iconColour": "#dc2626" },
+        "BUG": { "background": "#dc2626", "icon": "bug", "iconColour": "#dc2626" }
+    },
+
+    // ── Material Icon Theme (PKief.material-icon-theme) ───────────────────────
+    "material-icon-theme.activeIconPack": "react",
+    "material-icon-theme.folders.theme": "specific",
+
+    // ── Playwright (ms-playwright.playwright) ─────────────────────────────────
+    "playwright.reuseBrowser": false,
+    "playwright.showTrace": false,
+    "playwright.env": {}
+}
