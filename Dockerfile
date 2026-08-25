@@ -75,18 +75,17 @@ RUN echo "=== Verifying Node installation ===" && \
     echo "=== Verifying installations ===" && \
     playwright --version
 
-# VS Code extensions
-RUN /app/code-server/bin/code-server \
-    --user-data-dir /config/data \
-    --extensions-dir /config/extensions \
-    --install-extension Odoo.odoo \
-    --install-extension trinhanhngoc.vscode-odoo \
-    --install-extension ms-python.python \
-    --install-extension ms-python.debugpy \
-    --install-extension esbenp.prettier-vscode \
-    --install-extension redhat.vscode-xml \
-    --install-extension eamodio.gitlens \
-    --install-extension ms-playwright.playwright
+# VS Code extensions (installed from extensions.txt — single source of truth)
+COPY extensions.txt /tmp/extensions.txt
+RUN bash -c '\
+    while IFS= read -r ext || [ -n "$ext" ]; do \
+        [[ -z "$ext" || "$ext" == \#* ]] && continue; \
+        echo "Installing $ext..." && \
+        /app/code-server/bin/code-server \
+            --user-data-dir /config/data \
+            --extensions-dir /config/extensions \
+            --install-extension "$ext" || true; \
+    done < /tmp/extensions.txt'
 
 USER root
 
